@@ -28817,24 +28817,75 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const active=
 })();
 </script>
 
-<script>
-/* Weapon progression audit v30: rarity, transparent stat comparison and acquisition feedback. */
-(function(){
-  'use strict';
-  if(window.__weaponProgressionV30) return; window.__weaponProgressionV30=1;
-  var en=/^(en|en-)/i.test(document.documentElement.lang||'') || /Codex|Weapons|New level/.test(document.body.innerText.slice(0,5000));
-  var T=en?{common:'COMMON',uncommon:'UNCOMMON',rare:'RARE',epic:'EPIC',legendary:'LEGENDARY',damage:'Damage',speed:'Attack rate',range:'Range',effect:'Special effect',compare:'Compared with your strongest weapon',better:'estimated output',lower:'estimated output',new:'NEW WEAPON!',owned:'Already owned',level:'Level'}:{common:'ОБЫЧНОЕ',uncommon:'НЕОБЫЧНОЕ',rare:'РЕДКОЕ',epic:'ЭПИЧЕСКОЕ',legendary:'ЛЕГЕНДАРНОЕ',damage:'Урон',speed:'Скорость атаки',range:'Дальность',effect:'Особенность',compare:'Сравнение с самым сильным оружием',better:'расчётная отдача',lower:'расчётная отдача',new:'НОВОЕ ОРУЖИЕ!',owned:'Уже есть',level:'Уровень'};
-  function metric(id,lvl){try{var d=WDEF[id],i=Math.max(0,(lvl||1)-1),cd=ws(d,'cd',i),n=ws(d,'n',i)||1,hit=ws(d,'dmg',i),dot=ws(d,'dps',i);if(!isFinite(cd)||cd<=0)cd=1;return Math.max((isFinite(hit)?hit*n/cd:0),(isFinite(dot)?dot:0),1);}catch(e){return 1;}}
-  function rarity(id,lvl){var score=metric(id,lvl),all=Object.keys(WDEF).filter(function(k){return !W_REMOVED.has(k);}).map(function(k){return metric(k,1);}).sort(function(a,b){return a-b;});var rank=all.filter(function(x){return x<=score;}).length/Math.max(1,all.length);return rank>=.92?'legendary':rank>=.75?'epic':rank>=.48?'rare':rank>=.22?'uncommon':'common';}
-  function fmt(v){return (Math.round(v*10)/10).toString().replace('.',',');}
-  function statLines(id,lvl){var d=WDEF[id],i=Math.max(0,(lvl||1)-1),cd=ws(d,'cd',i),dmg=ws(d,'dmg',i),dot=ws(d,'dps',i),n=ws(d,'n',i)||1,r=ws(d,'r',i);var out=[];if(dmg)out.push(T.damage+': '+fmt(dmg)+(n>1?' ×'+n:''));else if(dot)out.push(T.damage+': '+fmt(dot)+'/с');if(cd)out.push(T.speed+': '+fmt(1/cd)+'/с');if(r)out.push(T.range+': '+fmt(r));return out;}
-  function addCardMeta(){try{var cards=document.querySelectorAll('#cards .card[data-k="w"]');cards.forEach(function(card){if(card.querySelector('.wp-meta'))return;var i=+(card.id||'').replace('card',''),c=choices[i];if(!c||!WDEF[c.id])return;var own=P.weapons.find(function(w){return w.id===c.id;}),tier=rarity(c.id,c.lvl),D=WDEF[c.id],lines=statLines(c.id,c.lvl),score=metric(c.id,c.lvl),best=0,bestName='';P.weapons.forEach(function(w){var s=metric(w.id,w.lvl);if(s>best){best=s;bestName=WDEF[w.id].name;}});var compare=own?'':(best?'<div class="wp-compare">'+T.compare+': '+(score>=best?'▲ ':'▼ ')+fmt((score/best-1)*100)+'% · '+bestName+'</div>':'');var meta=document.createElement('span');meta.className='wp-meta';meta.innerHTML='<span class="wp-rarity wp-'+tier+'">'+T[tier]+'</span><span class="wp-stats">'+lines.join(' · ')+'</span>'+(compare||'')+'<span class="wp-effect">'+T.effect+': '+(D.ds&&D.ds[0]?D.ds[0].split('.')[0]: '—')+'</span>';var tx=card.querySelector('.tx');if(tx)tx.appendChild(meta);card.classList.add('wp-card','wp-'+tier);});}catch(e){}}
-  if(typeof openLevelUp==='function'){var oldOpen=openLevelUp;openLevelUp=function(){oldOpen.apply(this,arguments);addCardMeta();};}
-  if(typeof choose==='function'){var oldChoose=choose;choose=function(i){var c=choices&&choices[i],wasNew=!!(c&&c.t==='w'&&!P.weapons.some(function(w){return w.id===c.id;}));oldChoose.apply(this,arguments);if(wasNew){var id=c.id,slot=Array.from(document.querySelectorAll('#inv .slot')).find(function(s){return s.title===WDEF[id].name;});if(slot){slot.classList.add('wp-new-slot');slot.setAttribute('aria-label',T.new+' '+WDEF[id].name);}if(state==='play'){banner(T.new+' '+WDEF[id].name,(en?'Rarity: ':'Редкость: ')+T[rarity(id,1)].toLowerCase()+' · '+(WDEF[id].ds&&WDEF[id].ds[0]?WDEF[id].ds[0].split('.')[0]:''),false);sfx('pickWL');haptic('success');}}};}
-  var st=document.createElement('style');st.textContent=`.wp-meta{display:flex;flex-direction:column;gap:4px;margin-top:7px;font-size:11px;line-height:1.35;opacity:.96}.wp-rarity{align-self:flex-start;border-radius:6px;padding:2px 7px;font-weight:1000;letter-spacing:.08em;font-size:9px;background:#667078;color:#fff}.wp-uncommon .wp-rarity{background:#31865c}.wp-rare .wp-rarity{background:#2875b9}.wp-epic .wp-rarity{background:#8650b5}.wp-legendary .wp-rarity{background:#b77a20}.wp-stats{color:var(--chalk,#f4efe4);font-weight:800}.wp-effect,.wp-compare{opacity:.82}.wp-compare{color:var(--gold,#ffd36b);font-weight:900}.wp-card{min-height:100px}.wp-legendary{box-shadow:0 0 0 2px #dca83e,inset 0 0 0 1px rgba(255,215,100,.25),0 4px 0 2.5px var(--ink)}.wp-epic{box-shadow:0 0 0 2px #a56bd0,inset 0 0 0 1px rgba(190,130,255,.2),0 4px 0 2.5px var(--ink)}.wp-new-slot{animation:wpNewPulse 1.15s ease-in-out 3;filter:drop-shadow(0 0 8px #ffd36b)}@keyframes wpNewPulse{0%,100%{transform:scale(1)}45%{transform:scale(1.28) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.wp-new-slot{animation:none}}`;
-  document.head.appendChild(st);
-})();
 
+<script id="mobile-content-visibility-fix-v30">
+(function(){
+  const css=document.createElement('style');
+  css.textContent=String.raw`
+  /* Keep the app viewport fixed, but make every content region independently scrollable. */
+  html,body{height:100%;min-height:100%;overflow:hidden}
+  #menu{position:fixed;inset:0;min-height:0;max-height:100dvh;overflow:hidden;display:flex;align-items:stretch;justify-content:center}
+  #menu>.menubox{box-sizing:border-box;width:min(100%,960px);height:100%;max-height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #menu>.menubox>.mview{box-sizing:border-box;flex:1 1 auto;min-height:0;max-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-bottom:18px}
+  #menu>.menubox>.mview[hidden]{display:none!important}
+  #menu>.menubox>.mNav{position:sticky;bottom:0;flex:0 0 auto;margin-top:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20}
+  #mvHome{display:block;min-height:0;overflow-x:hidden;overflow-y:auto;padding-bottom:18px}
+  #mvHome>.hStage{height:clamp(280px,42dvh,430px)!important;min-height:280px;max-height:430px;margin-bottom:12px}
+  #mvHome>.hSel,#mvHome>.bigplay,#mvHome>#ntfBanner,#mvHome>.hMore{position:relative;max-width:100%}
+  #mvHome>.bigplay{margin-top:8px;margin-bottom:12px}
+  /* Dialogs and secondary panels must scroll instead of cropping their lower controls. */
+  .ov{box-sizing:border-box;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .ov>.boardbox,.ov .boardbox,.ov .dayBox,.ov .ideaBox,.ov .wsBox,.ov .prPickBox{box-sizing:border-box;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px)!important;overflow-x:hidden;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .mview .mhead{position:sticky;top:0;z-index:30;background:inherit}
+  @media(max-height:700px){#mvHome>.hStage{height:clamp(250px,38dvh,340px)!important;min-height:250px}#mvHome>.hSel button{min-height:52px}}
+  @media(max-width:380px){#mvHome>.hStage{height:clamp(250px,39dvh,330px)!important;min-height:250px}}
+  `;
+  document.head.appendChild(css);
+  /* The old fit routine compressed the hero stage to force the entire home screen
+     into one viewport. That hid the map/mode selectors on shorter phones. */
+  try{window.homeFit=function(){const st=document.querySelector('#hStage');if(st){st.style.height='';}};}catch(e){}
+  function refresh(){try{const st=document.querySelector('#hStage');if(st){st.style.height='';}const home=document.querySelector('#mvHome');if(home)home.scrollTop=0;}catch(e){}}
+  window.addEventListener('resize',refresh,{passive:true});
+  document.addEventListener('click',function(e){const b=e.target&&e.target.closest&&e.target.closest('#mNav button');if(b&&b.dataset.v==='Home')setTimeout(refresh,50);},true);
+  setTimeout(refresh,0);
+})();
 </script>
+
+
+<script id="panel-scroll-and-shared-codex-style-v31">
+(function(){
+ const css=document.createElement('style');css.textContent=String.raw`
+ /* Any full-screen panel must remain reachable on short and narrow phones. */
+ .ov{box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important;align-items:flex-start!important;justify-content:center!important;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .ov>.boardbox,.ov>.dayBox,.ov>.ideaBox,.ov>.wsBox,.ov>.prPickBox,.ov>div[class*="Box"]{box-sizing:border-box;width:min(100%,560px);max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 20px)!important;min-height:0;overflow-x:hidden!important;overflow-y:auto!important;margin:auto 0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .ov>.boardbox>*{max-width:100%;min-width:0}
+ .ov .row,.ov .btabs,.ov .ttabs,.ov .cxFilt{flex-wrap:wrap;min-width:0}
+ .ov .btabs,.ov .ttabs,.ov .cxFilt{overflow-x:auto;flex-wrap:nowrap;max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ /* The in-run codex uses the same visual language, spacing and card grid as the menu codex. */
+ #codexOv>.boardbox{width:min(100%,960px);padding:clamp(10px,2.5vw,18px);border-radius:16px}
+ #codexOv .kicker{margin-bottom:8px;font-size:clamp(19px,5vw,25px)}
+ #codexOv #cxChips{display:flex;gap:7px;overflow-x:auto;flex-wrap:nowrap;padding:2px 2px 9px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ #codexOv #cxChips button{flex:0 0 auto;min-height:40px;padding:7px 11px;border:2px solid color-mix(in srgb,var(--chalk,#f4efe4) 22%,transparent);border-radius:12px;background:var(--panel-2,#30375c);color:var(--chalk,#f4efe4);font:800 12px/1.1 var(--body,sans-serif);box-shadow:0 3px 0 var(--ink,#121630)}
+ #codexOv #cxChips button.on,#codexOv #cxChips button[aria-pressed=true]{border-color:var(--gold,#ffd36b);background:var(--panel,#263e38);color:var(--gold,#ffd36b)}
+ #codexOv #cxBody{min-width:0;padding-top:3px}
+ #codexOv #cxBody .cxFilt{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #codexOv #cxBody .cxGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:7px 0 12px}
+ #codexOv #cxBody .cxGrid .skin.tile{width:auto;min-width:0;max-width:100%;min-height:112px;box-sizing:border-box}
+ #codexOv #cxBody .cxGrid .tile .tpic{width:64px;height:64px;max-width:100%;border-radius:9px;overflow:hidden}
+ #codexOv #cxBody .cxNotes{margin:5px 0 9px;border:1px solid color-mix(in srgb,var(--chalk,#f4efe4) 18%,transparent);border-radius:11px;background:rgba(0,0,0,.12);padding:8px 10px}
+ #codexOv #cxBody .cxNotes summary{color:var(--gold,#ffd36b);font-size:12px;font-weight:900}
+ #codexOv #cxBody .cxNotes p{margin:7px 0 0;font-size:11px;line-height:1.35}
+ #codexOv #cxBack{position:sticky;bottom:0;z-index:5;margin-top:12px}
+ @media(max-width:420px){
+  .ov{padding-left:7px!important;padding-right:7px!important}
+  #codexOv>.boardbox{padding:10px 9px}
+  #codexOv #cxBody .cxGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #codexOv #cxBody .cxGrid .skin.tile{min-height:100px;padding:6px 3px}
+  #codexOv #cxBody .cxGrid .tile .tpic{width:54px;height:54px}
+ }
+ `;document.head.appendChild(css);
+})();
+</script>
+
 </body>
 </html>
