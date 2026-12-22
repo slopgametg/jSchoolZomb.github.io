@@ -29025,73 +29025,143 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
 
 </style>
 
+
+<!-- v35: mobile menu sizing, mastery close control, refreshed rotating splash cards -->
+<style id="v35-layout-splash-fix">
+/* The menu fills the available screen. Its contents keep their natural size;
+   overflow scrolls inside the view instead of squeezing cards and buttons. */
+#menu{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+          env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
+}
+#menu>.menubox{
+  box-sizing:border-box!important;
+  width:min(100%,960px)!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  padding-top:clamp(10px,2vh,20px)!important;
+  padding-bottom:env(safe-area-inset-bottom,0px)!important;
+}
+#menu>.menubox>.mview{
+  box-sizing:border-box!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;
+  padding-bottom:18px!important;
+}
+#menu>.menubox>.mview[hidden]{display:none!important}
+#menu>.menubox>.mNav{
+  box-sizing:border-box!important;
+  position:relative!important;
+  flex:0 0 auto!important;
+  min-height:74px;
+  margin-top:0!important;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  z-index:30;
+}
+#mvHome>*{flex-shrink:0!important}
+#mvHome .hStage{min-height:clamp(230px,34vh,390px)}
+#mvHome .bigplay{flex-shrink:0!important}
+@media(max-height:700px){
+  #menu>.menubox{padding-top:8px!important}
+  #menu>.menubox>.mNav{min-height:66px}
+  #mvHome .hStage{min-height:220px}
+}
+
+/* Hero mastery is a separate v23 overlay, not an .ov panel.
+   Keep the close control pinned at the top even when the list is scrolled. */
+#mstOv{box-sizing:border-box!important;overflow-y:auto!important;align-items:flex-start!important;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)!important}
+#mstOv .v23Box{position:relative!important;box-sizing:border-box!important;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;padding-top:58px!important}
+#mstOv .mstCloseV35{
+  position:sticky;top:0;float:right;margin-top:-48px;margin-right:-5px;
+  width:38px;height:38px;display:grid;place-items:center;z-index:20;
+  border:2px solid rgba(255,255,255,.35);border-radius:12px;
+  background:#354f48;color:#fff;font:900 27px/1 sans-serif;
+  box-shadow:0 0 0 2px #172a25,0 3px 0 2px #172a25;cursor:pointer;
+}
+#mstOv .mstCloseV35:focus-visible{outline:3px solid #ffd36b;outline-offset:3px}
+
+/* Refresh the existing splash into a rotating set of loading hints/scenes.
+   The original school illustration, stars and title remain intact. */
+#splash .spLoadingDeck{position:relative;z-index:3;width:min(330px,78vw);margin:14px auto 0;
+  min-height:48px;display:grid;place-items:center;pointer-events:none}
+#splash .spLoadingTip{
+  grid-area:1/1;max-width:100%;padding:9px 14px;border:1px solid rgba(255,220,150,.42);
+  border-radius:14px;background:linear-gradient(135deg,rgba(35,47,78,.88),rgba(17,24,48,.9));
+  color:#f7f0dc;font:700 12px/1.35 var(--body);text-shadow:0 1px 2px #000;
+  box-shadow:0 5px 18px rgba(0,0,0,.24);opacity:0;transform:translateY(7px) scale(.98);
+  transition:opacity .35s ease,transform .35s ease;text-align:center}
+#splash .spLoadingTip.active{opacity:1;transform:none}
+#splash .spLoadingTip b{color:var(--gold,#ffd36b)}
+@media(prefers-reduced-motion:reduce){
+  #splash .spLoadingTip{transition:none}
+}
+</style>
+<script id="v35-layout-splash-fix">
+(function(){
+  const ru=document.documentElement.lang!=='en';
+  const labels=ru?[
+    '<b>Совет выжившему:</b> собирай улучшения до первой большой волны.',
+    '<b>Выбери героя:</b> у каждого свой стартовый набор и стиль игры.',
+    '<b>Держись до рассвета:</b> изучай карту и не стой на месте.'
+  ]:[
+    '<b>Survivor tip:</b> collect upgrades before the first big wave.',
+    '<b>Choose a hero:</b> each has a different starting kit and playstyle.',
+    '<b>Survive until dawn:</b> learn the map and keep moving.'
+  ];
+  function setupSplash(){
+    const splash=document.getElementById('splash');
+    if(splash&&!splash.querySelector('.spLoadingDeck')){
+      const deck=document.createElement('div');deck.className='spLoadingDeck';
+      labels.forEach((t,i)=>{const el=document.createElement('div');el.className='spLoadingTip'+(i===0?' active':'');el.innerHTML=t;deck.appendChild(el);});
+      const bar=splash.querySelector('.bar');
+      if(bar)bar.parentNode.insertBefore(deck,bar);else splash.querySelector('.ttl')?.appendChild(deck);
+      let n=0;setInterval(()=>{
+        const tips=deck.querySelectorAll('.spLoadingTip');if(!tips.length)return;
+        tips[n%tips.length].classList.remove('active');n++;
+        tips[n%tips.length].classList.add('active');
+      },2300);
+    }
+  }
+  function setupMastery(){
+    const ov=document.getElementById('mstOv');
+    if(!ov||ov.hidden)return;
+    const box=ov.querySelector('.v23Box');
+    if(!box||box.querySelector('.mstCloseV35'))return;
+    const b=document.createElement('button');b.type='button';b.className='mstCloseV35';
+    b.textContent='×';b.setAttribute('aria-label',ru?'Закрыть мастерство':'Close mastery');
+    b.title=b.getAttribute('aria-label');
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();ov.hidden=true;});
+    box.insertBefore(b,box.firstChild);
+  }
+  setupSplash();setupMastery();
+  const mo=new MutationObserver(()=>{setupMastery();});
+  mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  // Also close mastery by tapping the dimmed backdrop.
+  document.addEventListener('click',e=>{
+    const ov=document.getElementById('mstOv');
+    if(ov&&!ov.hidden&&e.target===ov)ov.hidden=true;
+  });
+})();
+</script>
+
 </body>
 </html>
 
-<script id="v34-panel-rarity-fix">
-/* v34: consistent close controls + visible weapon rarity labels (cosmetic tiers) */
-(function(){
-  if(document.getElementById('v34-panel-rarity-fix')) return;
-  const style=document.createElement('style');style.id='v34-panel-rarity-fix';style.textContent=String.raw`
-  .ovCloseV34{position:absolute;z-index:10030;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;width:38px;height:38px;display:grid;place-items:center;border:2px solid rgba(255,255,255,.35);border-radius:12px;background:var(--panel-2,#30375c);color:var(--chalk,#f4efe4);font:900 25px/1 sans-serif;box-shadow:0 0 0 2px var(--ink,#121630),0 3px 0 2px var(--ink,#121630);cursor:pointer;touch-action:manipulation}
-  .ov>.boardbox,.ov>.dayBox,.ov>.ideaBox,.ov>.wsBox,.ov>.prPickBox,.ov>div[class*="Box"]{position:relative}
-  .ovCloseV34:focus-visible{outline:3px solid var(--gold,#ffd36b);outline-offset:3px}
-  .weaponRarityV34{display:inline-flex;align-items:center;gap:4px;margin:5px 5px 0 0;padding:3px 7px;border:1px solid currentColor;border-radius:99px;font:900 9px/1.1 var(--body,sans-serif);letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
-  .weaponRarityV34.c{color:#b9d9c4;background:rgba(94,160,119,.15)}
-  .weaponRarityV34.r{color:#7cc8ff;background:rgba(65,145,220,.16)}
-  .weaponRarityV34.e{color:#d2a0ff;background:rgba(153,86,220,.18)}
-  .weaponRarityV34.l{color:#ffd36b;background:rgba(230,165,48,.18);box-shadow:0 0 10px rgba(255,190,75,.18)}
-  `;document.head.appendChild(style);
-  const noX=new Set(['menu','lvup','chestOv','revOv','end']);
-  const actions={
-    pause:['#resumeBtn'],waveOv:['#waveNo'],cfmOv:['#cfmNo'],tutAsk:['#tutNo'],
-    setOv:['#setBack'],statsOv:['#statBack'],rwOv:['#rwBack'],codexOv:['#cxBack'],
-    ideaOv:['#ideaNo'],curseOv:['#curDone'],trOv:['#trBack'],trainOv:['#tClose'],updOv:['#updGo'],
-    promoOv:['#promoX'],pollOv:['#pollX'],refOv:['[data-x]'],rcfgOv:['#rcfgBack']
-  };
-  function closePanel(ov){
-    const sel=actions[ov.id];
-    if(sel){const b=ov.querySelector(sel.join(','));if(b){b.click();return;}}
-    if(typeof window.hideOv==='function'){try{window.hideOv(ov.id);return;}catch(e){}}
-    ov.hidden=true;
-  }
-  function addX(ov){
-    if(!ov||noX.has(ov.id)||ov.querySelector(':scope > .ovCloseV34'))return;
-    const box=ov.firstElementChild;if(!box)return;
-    const b=document.createElement('button');b.type='button';b.className='ovCloseV34';b.textContent='×';
-    b.setAttribute('aria-label',document.documentElement.lang==='ru'?'Закрыть панель':'Close panel');
-    b.title=b.getAttribute('aria-label');b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closePanel(ov);});
-    box.insertBefore(b,box.firstChild);
-  }
-  function scan(){document.querySelectorAll('.ov:not(#menu)').forEach(addX);}
-  scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
-  // The main level-up cards now show a stable, cosmetic rarity tier for each weapon.
-  function weaponTier(id){
-    const ids=Object.keys(WDEF||{}).filter(k=>WDEF[k]);
-    const score=k=>{const d=WDEF[k]||{};const a=[];if(d.dmg&&d.dmg[0])a.push(d.dmg[0]);if(d.dps&&d.dps[0])a.push(d.dps[0]*1.35);if(d.n&&d.n[0]>1)a.push(d.n[0]*4);if(d.pierce&&d.pierce[0]>1)a.push(d.pierce[0]*5);return a.length?Math.max(...a):12;};
-    const ranked=ids.map(k=>({id:k,s:score(k)})).sort((a,b)=>a.s-b.s||a.id.localeCompare(b.id));
-    const ix=ranked.findIndex(x=>x.id===id);if(ix<0)return 'c';const p=(ix+1)/ranked.length;
-    return p>.96?'l':p>.78?'e':p>.48?'r':'c';
-  }
-  const names={ru:{c:'ОБЫЧНОЕ',r:'РЕДКОЕ',e:'ЭПИЧЕСКОЕ',l:'ЛЕГЕНДАРНОЕ'},en:{c:'COMMON',r:'RARE',e:'EPIC',l:'LEGENDARY'}};
-  function addWeaponRarities(){
-    try{
-      const lang=document.documentElement.lang==='en'?'en':'ru';
-      const cards=document.querySelectorAll('#cards>.card, #pauseInv>.card');
-      cards.forEach((card,i)=>{
-        const nm=card.querySelector('.nm');if(!nm||card.querySelector('.weaponRarityV34'))return;
-        const raw=nm.textContent.replace(/УР\.\s*\d+/i,'').replace(/LV\.\s*\d+/i,'').trim();
-        const id=Object.keys(WDEF||{}).find(k=>WDEF[k]&&WDEF[k].name===raw);if(!id)return;
-        const tier=weaponTier(id),tag=document.createElement('span');tag.className='weaponRarityV34 '+tier;tag.textContent='✦ '+names[lang][tier];
-        const tx=card.querySelector('.tx');if(tx)tx.appendChild(tag);else card.appendChild(tag);
-      });
-    }catch(e){console.warn('weapon rarity UI',e);}
-  }
-  if(typeof window.openLevelUp==='function'){
-    const old=window.openLevelUp;window.openLevelUp=function(){const r=old.apply(this,arguments);setTimeout(addWeaponRarities,0);return r;};
-  }
-  // Lexical game functions may not be window properties in strict script layouts; refresh after each card render too.
-  const cards=document.getElementById('cards');if(cards)new MutationObserver(()=>setTimeout(addWeaponRarities,0)).observe(cards,{childList:true,subtree:false});
-})();
-
-</script>
