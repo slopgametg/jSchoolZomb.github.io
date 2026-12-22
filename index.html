@@ -28781,5 +28781,41 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const active=
 })();
 </script>
 
+
+<script id="ui-panel-close-final-fix">
+(function(){
+  // One delegated handler owns every close button in the main menu.
+  // It always returns to the Home view, never to an intermediate panel.
+  function goHome(){
+    var menu=document.getElementById('menu');
+    var home=document.getElementById('mvHome');
+    try { if(typeof window.mView==='function') window.mView('Home'); } catch(err) {}
+    // Defensive fallback in case a later UI wrapper interrupts mView.
+    if(menu){
+      menu.querySelectorAll('.mview').forEach(function(view){ view.hidden = view.id !== 'mvHome'; });
+    }
+    if(home) home.hidden=false;
+    var nav=document.getElementById('mNav');
+    if(nav) nav.querySelectorAll('button').forEach(function(btn){
+      btn.classList.toggle('on', btn.dataset.v==='Home');
+      btn.setAttribute('aria-current', btn.dataset.v==='Home' ? 'page' : 'false');
+    });
+    try { document.body.classList.add('inMenu'); } catch(err) {}
+  }
+  document.addEventListener('click',function(e){
+    var button=e.target && e.target.closest ? e.target.closest('#menu .mview:not(#mvHome) .uiPanelClose') : null;
+    if(!button) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    goHome();
+  },true);
+  // Make the close control a reliable, comfortably tappable target.
+  var style=document.createElement('style');
+  style.textContent=`#menu .mview:not(#mvHome)>.uiPanelClose{position:sticky!important;float:right!important;top:calc(env(safe-area-inset-top,0px) + 7px)!important;z-index:10050!important;width:52px!important;height:52px!important;margin:0 2px -52px auto!important;border-radius:16px!important;display:grid!important;place-items:center!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;font-size:32px!important;line-height:1!important}`;
+  document.head.appendChild(style);
+})();
+</script>
+
 </body>
 </html>
