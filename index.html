@@ -9631,8 +9631,8 @@ function cxGrid(host,items,cur,onPick){host.innerHTML='';const box=document.crea
     const sp=document.createElement('span');sp.textContent=it.name;b.appendChild(sp);if(it.tick){const t=document.createElement('i');t.className='tick';t.textContent=it.tick;b.appendChild(t);}
     b.addEventListener('click',()=>{box.querySelectorAll('.tile').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));sfx('pick');onPick(it,i);});box.appendChild(b);});}
 function cxSheetBody(){if(!CXSHEET){const o=document.createElement('div');o.id='cxSheet';o.className='cxSheet';o.hidden=true;o.innerHTML='<div class="cxSheetBox"><button type="button" class="cxSheetX" aria-label="Закрыть">✕</button><div class="cxSheetBody pdesc"></div></div>';document.body.appendChild(o);
-    o.addEventListener('click',e=>{if(e.target===o)cxSheetClose();});o.querySelector('.cxSheetX').addEventListener('click',()=>{sfx('pick');cxSheetClose();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CXSHEET&&!CXSHEET.hidden){e.stopPropagation();cxSheetClose();}},true);CXSHEET=o;}
+    o.querySelector('.cxSheetX').addEventListener('click',()=>{sfx('pick');cxSheetClose();});
+    CXSHEET=o;}
   return CXSHEET.querySelector('.cxSheetBody');}
 function cxSheetOpen(k){if(!CXSHEET)return;CXSHEET.dataset.k=k||'';CXSHEET.hidden=false;const b=CXSHEET.querySelector('.cxSheetBox');if(b)b.scrollTop=0;}
 function cxSheetClose(){if(CXSHEET){CXSHEET.hidden=true;CXSHEET.dataset.k='';}}
@@ -22819,8 +22819,8 @@ function cxGrid(host,items,cur,onPick){host.innerHTML='';const box=document.crea
     const sp=document.createElement('span');sp.textContent=it.name;b.appendChild(sp);if(it.tick){const t=document.createElement('i');t.className='tick';t.textContent=it.tick;b.appendChild(t);}
     b.addEventListener('click',()=>{box.querySelectorAll('.tile').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));sfx('pick');onPick(it,i);});box.appendChild(b);});}
 function cxSheetBody(){if(!CXSHEET){const o=document.createElement('div');o.id='cxSheet';o.className='cxSheet';o.hidden=true;o.innerHTML='<div class="cxSheetBox"><button type="button" class="cxSheetX" aria-label="Close">✕</button><div class="cxSheetBody pdesc"></div></div>';document.body.appendChild(o);
-    o.addEventListener('click',e=>{if(e.target===o)cxSheetClose();});o.querySelector('.cxSheetX').addEventListener('click',()=>{sfx('pick');cxSheetClose();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CXSHEET&&!CXSHEET.hidden){e.stopPropagation();cxSheetClose();}},true);CXSHEET=o;}
+    o.querySelector('.cxSheetX').addEventListener('click',()=>{sfx('pick');cxSheetClose();});
+    CXSHEET=o;}
   return CXSHEET.querySelector('.cxSheetBody');}
 function cxSheetOpen(k){if(!CXSHEET)return;CXSHEET.dataset.k=k||'';CXSHEET.hidden=false;const b=CXSHEET.querySelector('.cxSheetBox');if(b)b.scrollTop=0;}
 function cxSheetClose(){if(CXSHEET){CXSHEET.hidden=true;CXSHEET.dataset.k='';}}
@@ -28719,5 +28719,57 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const active=
   document.addEventListener('click',function(e){const b=e.target&&e.target.closest&&e.target.closest('#startBtn,#menuBtn,#hMoreBtn');if(b)expand();},true);
   document.addEventListener('fullscreenchange',function(){document.documentElement.classList.toggle('is-fullscreen',!!document.fullscreenElement);});
 })();</script>
+
+<script id="codex-redesign-and-panel-close-v28">
+(function(){
+  const style=document.createElement('style');
+  style.textContent=String.raw`
+  /* Codex refresh: keep the game's original palette and typography */
+  #mvInfo{--codex-gap:9px}
+  #mvInfo>.mhead{margin-bottom:8px;padding:8px 42px 8px 4px;border-bottom:1px solid color-mix(in srgb,var(--chalk,#f4efe4) 18%,transparent)}
+  #mvInfo>.mhead h2{font-size:clamp(21px,5.5vw,27px);letter-spacing:.01em}
+  #mvInfo .cxSearch{margin:8px 0 10px;min-height:43px;border:2px solid color-mix(in srgb,var(--chalk,#f4efe4) 25%,transparent);border-radius:13px;background:var(--panel-2,#30375c);box-shadow:inset 0 2px 5px rgba(0,0,0,.2);font-size:14px}
+  #mvInfo #infoChips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:2px 0 10px;overflow:visible}
+  #mvInfo #infoChips button{min-width:0;min-height:43px;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:7px 10px;border:2px solid color-mix(in srgb,var(--chalk,#f4efe4) 22%,transparent);border-radius:12px;background:var(--panel-2,#30375c);color:var(--chalk,#f4efe4);font:800 13px/1.1 var(--body);box-shadow:0 3px 0 var(--ink,#121630)}
+  #mvInfo #infoChips button[aria-pressed=true]{border-color:var(--gold,#ffd36b);background:var(--panel,#263e38);box-shadow:0 0 0 1px var(--gold,#ffd36b),0 3px 0 var(--ink,#121630)}
+  #mvInfo #infoChips .bti{width:26px;height:26px;flex:0 0 26px;display:grid;place-items:center;border-radius:8px;background:rgba(0,0,0,.18);font-size:18px}
+  #mvInfo #infoChips small{margin-left:auto;font-size:10px}
+  #mvInfo .tabpanel{padding-top:2px}
+  #mvInfo .cxNotes{margin:5px 0 9px;border:1px solid color-mix(in srgb,var(--chalk,#f4efe4) 18%,transparent);border-radius:11px;background:rgba(0,0,0,.12);padding:8px 10px}
+  #mvInfo .cxNotes summary{color:var(--gold,#ffd36b);font-size:12px;font-weight:900}
+  #mvInfo .cxNotes p{margin:7px 0 0;font-size:11px;line-height:1.35}
+  #mvInfo .cxFilt{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+  #mvInfo .cxFilt button{flex:0 0 auto;min-height:32px;padding:6px 10px;border:1.5px solid color-mix(in srgb,var(--chalk,#f4efe4) 22%,transparent);border-radius:99px;background:var(--panel-2,#30375c);color:var(--chalk,#f4efe4);font-size:11px;font-weight:800}
+  #mvInfo .cxFilt button.on{border-color:var(--gold,#ffd36b);background:var(--panel,#263e38);color:var(--gold,#ffd36b)}
+  #mvInfo .cxGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:7px 0 12px}
+  #mvInfo .cxGrid .skin.tile{width:auto;min-width:0;min-height:112px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px 7px;border:2px solid color-mix(in srgb,var(--chalk,#f4efe4) 22%,transparent);border-radius:13px;background:linear-gradient(155deg,var(--panel-2,#30375c),var(--panel,#263e38));box-shadow:0 3px 0 var(--ink,#121630);color:var(--chalk,#f4efe4)}
+  #mvInfo .cxGrid .skin.tile[aria-pressed=true]{border-color:var(--gold,#ffd36b);box-shadow:0 0 0 1px var(--gold,#ffd36b),0 3px 0 var(--ink,#121630)}
+  #mvInfo .cxGrid .tile .tpic{width:64px;height:64px;border-radius:9px;background:rgba(0,0,0,.16);overflow:hidden}
+  #mvInfo .cxGrid .tile .tpic canvas,#mvInfo .cxGrid .tile .tpic svg{width:100%;height:100%;object-fit:contain}
+  #mvInfo .cxGrid .tile span{font-size:11px;font-weight:850;line-height:1.15}
+  #mvInfo .cxGrid .tile.locked{opacity:.72}
+  #mvInfo .cxGrid .tile .tick{top:5px;right:6px;padding:3px 5px;border-radius:8px;background:rgba(0,0,0,.35)}
+  #mvInfo .cxGh{margin:10px 0 2px;padding:6px 9px;border-left:3px solid var(--gold,#ffd36b);border-radius:0 8px 8px 0;background:rgba(0,0,0,.14);color:var(--gold,#ffd36b);font-size:11px}
+  #mvInfo .cxprog,#mvInfo .cxall{border:1.5px solid color-mix(in srgb,var(--chalk,#f4efe4) 22%,transparent);border-radius:12px;background:var(--panel-2,#30375c);padding:9px 10px;margin:8px 0;color:var(--chalk,#f4efe4)}
+  #mvInfo .cxSheet{align-items:flex-end;padding:0 7px calc(env(safe-area-inset-bottom,0px) + 7px)}
+  #mvInfo .cxSheetBox{width:min(560px,100%);max-height:84dvh;border-color:var(--frame,#7a5232);background:var(--board,#2b4840);box-shadow:0 8px 0 var(--ink,#121630)}
+  @media(max-width:360px){#mvInfo #infoChips{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#mvInfo #infoChips button{font-size:12px;padding:6px 7px}#mvInfo .cxGrid{gap:6px}#mvInfo .cxGrid .skin.tile{min-height:100px}#mvInfo .cxGrid .tile .tpic{width:56px;height:56px}}
+  /* The intro/loading screen is deliberately not dismissible with a panel X. */
+  #splash .uiPanelClose,#splash .cxSheetX{display:none!important}
+  `;
+  document.head.appendChild(style);
+  // The X on every inner menu view always returns to the Home tab.
+  document.addEventListener('click',function(e){
+    const x=e.target&&e.target.closest&&e.target.closest('#menu .mview:not(#mvHome) > .uiPanelClose');
+    if(!x)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    try{if(typeof mView==='function')mView('Home');}catch(_){}
+  },true);
+  // Details are dismissed only by their own X, never by backdrop or Escape.
+  document.addEventListener('click',function(e){if(e.target&&e.target.id==='cxSheet'){e.preventDefault();e.stopImmediatePropagation();}},true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&window.CXSHEET&&!window.CXSHEET.hidden){e.preventDefault();e.stopImmediatePropagation();}},true);
+})();
+</script>
+
 </body>
 </html>
