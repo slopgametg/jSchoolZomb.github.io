@@ -1728,7 +1728,7 @@ body.inMenu:has(#achToast.live) .hWho{visibility:hidden}
       <button type="button" class="bpBanner ntfBanner" id="ntfBanner" hidden><span class="bpE">🔔</span><span><b>Включи уведомления от игры</b><small>напомним о награде за вход, испытании дня и рейтинге</small></span><span class="bpN">Вкл</span></button>
       <div class="hHide" hidden><button class="btn ghost" id="tutBtn" type="button">Обучение</button><button type="button" class="bpBanner" id="bpBanner"><span class="bpE">🎟</span><span><b>Боевой пропуск «Зверинец»</b><small>питомцы, герои и скины</small></span><span class="bpN" id="bpBanN">ур. 0</span></button><button type="button" class="bpBanner trBanner" id="trBanner"><span class="bpE">🎯</span><span><b>Испытания</b><small>15 испытаний и испытание дня</small></span><span class="bpN" id="trBanN">★ 0</span></button></div>
     </div>
-    <div class="mview" id="mvTrial" hidden><div class="mhead"><button type="button" class="mback">‹ Назад</button><h2>Испытания</h2></div><div class="trDaily" id="trDaily"></div><div class="trHead"><b>Задачи со звёздами</b><span id="trStarN">★ 0</span></div><div class="trGrid" id="trList"></div></div>
+    <div class="mview" id="mvTrial" hidden><div class="mhead"><button type="button" class="mback">‹ Назад</button><h2>Испытания</h2></div><div class="trDaily" id="trDaily"></div><div class="trHead" hidden><b>Задачи со звёздами</b><span id="trStarN">★ 0</span></div><div class="trGrid" id="trList" hidden></div><button type="button" class="btn" id="openTrainingFromTrials">🛠 Режим тренировки</button></div>
     <div class="mview" id="mvMap" hidden><div class="mhead"><button type="button" class="mback">‹ Назад</button><h2>Выбор карты</h2></div><div id="mapList"></div></div>
     <div class="mview" id="mvChar" hidden><div class="mhead"><button type="button" class="mback">‹ Назад</button><h2>Выбор персонажа</h2></div>
       <input type="search" class="cxSearch" id="skQ" placeholder="🔍 Найти героя по имени" autocomplete="off" enterkeyhint="search" aria-label="Найти героя по имени">
@@ -2058,7 +2058,7 @@ body.inMenu:has(#achToast.live) .hWho{visibility:hidden}
       <button type="button" class="bpBanner ntfBanner" id="ntfBanner" hidden><span class="bpE">🔔</span><span><b>Turn on game notifications</b><small>we’ll remind you about login rewards, the daily trial and the leaderboard</small></span><span class="bpN">On</span></button>
       <div class="hHide" hidden><button class="btn ghost" id="tutBtn" type="button">Tutorial</button><button type="button" class="bpBanner" id="bpBanner"><span class="bpE">🎟</span><span><b>“Menagerie” battle pass</b><small>pets, heroes and skins</small></span><span class="bpN" id="bpBanN">lv. 0</span></button><button type="button" class="bpBanner trBanner" id="trBanner"><span class="bpE">🎯</span><span><b>Trials</b><small>30 tasks and the daily trial</small></span><span class="bpN" id="trBanN">★ 0</span></button></div>
     </div>
-    <div class="mview" id="mvTrial" hidden><div class="mhead"><button type="button" class="mback">‹ Back</button><h2>Trials</h2></div><div class="trDaily" id="trDaily"></div><div class="trHead"><b>Challenges with stars</b><span id="trStarN">★ 0</span></div><div class="trGrid" id="trList"></div></div>
+    <div class="mview" id="mvTrial" hidden><div class="mhead"><button type="button" class="mback">‹ Back</button><h2>Trials</h2></div><div class="trDaily" id="trDaily"></div><div class="trHead" hidden><b>Challenges with stars</b><span id="trStarN">★ 0</span></div><div class="trGrid" id="trList" hidden></div><button type="button" class="btn" id="openTrainingFromTrials">🛠 Training mode</button></div>
     <div class="mview" id="mvMap" hidden><div class="mhead"><button type="button" class="mback">‹ Back</button><h2>Choose a map</h2></div><div id="mapList"></div></div>
     <div class="mview" id="mvChar" hidden><div class="mhead"><button type="button" class="mback">‹ Back</button><h2>Choose a character</h2></div>
       <input type="search" class="cxSearch" id="skQ" placeholder="🔍 Find a hero by name" autocomplete="off" enterkeyhint="search" aria-label="Find a hero by name">
@@ -10212,7 +10212,7 @@ const TRIALS=[
  {nm:'Землетрясение',map:'flats',ch:'collector',g:'surv',t:150,sp:.5,r:['tquake','tnoweap']},
  {nm:'Танец с Франкенштейном',map:'museum',ch:'labgirl',g:'boss',boss:'frank',t:120,hm:.22,kit:5,r:['tlava']},
  {nm:'Последний звонок',map:'school',ch:'sensei',g:'surv',t:240,r:['tvamp','tfast','recess']}];
-const _trialKeep=new Set([0,2,10,11,15,18,22,24,25,28,32,36,37,40,41]);TRIALS.forEach((D,i)=>D._oldId='t'+(i+1));for(let i=TRIALS.length-1;i>=0;i--)if(!_trialKeep.has(i))TRIALS.splice(i,1);TRIALS.forEach((D,i)=>{D.id=D._oldId;D.i=i;});
+const _trialKeep=new Set([0,2,10,11,15,18,22,24,25,28,32,36,37,40,41]);TRIALS.forEach((D,i)=>D._oldId='t'+(i+1));for(let i=TRIALS.length-1;i>=0;i--)if(!_trialKeep.has(i))TRIALS.splice(i,1);TRIALS.forEach((D,i)=>{D.id=D._oldId;D.i=i;});TRIALS.length=0;
 const DAILY_R=['tdark','tmelee','ttiny','tglass','tfast','thorde','tgiant','tnoheal','tnolv'];
 let TRIAL=null,prevSkin=null;
 function trDay(){return Math.floor((dsNow()+3*3600e3)/86400e3);}
@@ -14132,7 +14132,7 @@ const X5W=[
 ['domino','Домино',['Выстраивает дорожку домино в сторону зомби — костяшки падают одна за другой, и каждая следующая бьёт чуть сильнее.','Урон выше.','Дорожка длиннее.','Чаще.','Максимум.'],
  'Dominoes',['Sets up a line of dominoes towards the zombies — they fall one after another, and each next tile hits a little harder.','More damage.','Longer line.','More often.','Maximum.'],
  {cd:[2.4,2.3,2.2,2,1.8],dmg:[14,17,20,24,30],r:[200,220,240,260,290]}]];
-const X5IDS=X5W.map(a=>a[0]);
+X5W.splice(0,X5W.length,...X5W.filter(a=>!['domino','xylophone','periodic'].includes(a[0])));const X5IDS=X5W.map(a=>a[0]);
 
 // ---- icons (simple school-style pictures; icStyle adds the game's outline) ----
 const X5IC={
@@ -23379,7 +23379,7 @@ const TRIALS=[
  {nm:'Earthquake',map:'flats',ch:'collector',g:'surv',t:150,sp:.5,r:['tquake','tnoweap']},
  {nm:'Dance with Frankenstein',map:'museum',ch:'labgirl',g:'boss',boss:'frank',t:120,hm:.22,kit:5,r:['tlava']},
  {nm:'Last Bell',map:'school',ch:'sensei',g:'surv',t:240,r:['tvamp','tfast','recess']}];
-const _trialKeep=new Set([0,2,10,11,15,18,22,24,25,28,32,36,37,40,41]);TRIALS.forEach((D,i)=>D._oldId='t'+(i+1));for(let i=TRIALS.length-1;i>=0;i--)if(!_trialKeep.has(i))TRIALS.splice(i,1);TRIALS.forEach((D,i)=>{D.id=D._oldId;D.i=i;});
+const _trialKeep=new Set([0,2,10,11,15,18,22,24,25,28,32,36,37,40,41]);TRIALS.forEach((D,i)=>D._oldId='t'+(i+1));for(let i=TRIALS.length-1;i>=0;i--)if(!_trialKeep.has(i))TRIALS.splice(i,1);TRIALS.forEach((D,i)=>{D.id=D._oldId;D.i=i;});TRIALS.length=0;
 const DAILY_R=['tdark','tmelee','ttiny','tglass','tfast','thorde','tgiant','tnoheal','tnolv'];
 let TRIAL=null,prevSkin=null;
 function trDay(){return Math.floor((dsNow()+3*3600e3)/86400e3);}
@@ -27299,7 +27299,7 @@ const X5W=[
 ['domino','Домино',['Выстраивает дорожку домино в сторону зомби — костяшки падают одна за другой, и каждая следующая бьёт чуть сильнее.','Урон выше.','Дорожка длиннее.','Чаще.','Максимум.'],
  'Dominoes',['Sets up a line of dominoes towards the zombies — they fall one after another, and each next tile hits a little harder.','More damage.','Longer line.','More often.','Maximum.'],
  {cd:[2.4,2.3,2.2,2,1.8],dmg:[14,17,20,24,30],r:[200,220,240,260,290]}]];
-const X5IDS=X5W.map(a=>a[0]);
+X5W.splice(0,X5W.length,...X5W.filter(a=>!['domino','xylophone','periodic'].includes(a[0])));const X5IDS=X5W.map(a=>a[0]);
 
 // ---- icons (simple school-style pictures; icStyle adds the game's outline) ----
 const X5IC={
@@ -28638,5 +28638,12 @@ try{const EN=x26en();[['v26_duty',EN?'Model Monitor':'Образцовый де�
     try{if(window.szzBeforeReload)window.szzBeforeReload();}catch(e){}setTimeout(function(){location.reload();},350);});
 })();
 </script>
-</body>
+
+<script id="ui-close-training-patch">(function(){
+const css=document.createElement('style');css.textContent=`.uiPanelClose{position:absolute;right:10px;top:10px;z-index:10020;width:34px;height:34px;border:2px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(10,13,28,.88);color:#fff;font:900 23px/1 sans-serif;cursor:pointer;display:grid;place-items:center}.ov{position:fixed}.mview{position:relative;padding-top:4px} .mview>.uiPanelClose{position:sticky;float:right;margin:0 0 -34px 0;top:8px}`;document.head.appendChild(css);
+function closeNode(node){if(!node||node.querySelector(':scope > .uiPanelClose'))return;const b=document.createElement('button');b.type='button';b.className='uiPanelClose';b.setAttribute('aria-label','Закрыть');b.textContent='×';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(node.classList.contains('ov')){if(typeof hideOv==='function')hideOv(node.id);else node.hidden=true;}else{const back=node.querySelector('.mback');if(back)back.click();else node.hidden=true;}});if(getComputedStyle(node).position==='static')node.style.position='relative';node.appendChild(b);}
+function scan(){document.querySelectorAll('.ov').forEach(closeNode);document.querySelectorAll('.mview:not([hidden])').forEach(closeNode);}
+scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='openTrainingFromTrials'){e.preventDefault();if(typeof trainOpen==='function')trainOpen();else if(typeof showOv==='function')showOv('trainOv');}});
+})();</script></body>
 </html>
