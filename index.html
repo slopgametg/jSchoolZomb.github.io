@@ -1613,6 +1613,10 @@ body.inMenu:has(#achToast.live) .hWho{visibility:hidden}
 @keyframes nhIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes nhBlink{from{opacity:1}to{opacity:.45}}
 @media (prefers-reduced-motion:reduce){#noHealIc,#noHealIc.tmp{animation:none}}
+
+/* Keep panel headers and their close controls visible while panel content scrolls. */
+.boardbox:has(.mhead){max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;}
+.boardbox:has(.mhead)>.mhead{position:sticky;top:0;z-index:20;margin-top:-2px;padding:8px 0 10px;background:linear-gradient(180deg,var(--board-2) 0%,var(--board) 100%);box-shadow:0 6px 10px rgba(0,0,0,.16);}
 </style>
 </head>
 <body>
@@ -14132,7 +14136,7 @@ const X5W=[
 ['domino','Домино',['Выстраивает дорожку домино в сторону зомби — костяшки падают одна за другой, и каждая следующая бьёт чуть сильнее.','Урон выше.','Дорожка длиннее.','Чаще.','Максимум.'],
  'Dominoes',['Sets up a line of dominoes towards the zombies — they fall one after another, and each next tile hits a little harder.','More damage.','Longer line.','More often.','Maximum.'],
  {cd:[2.4,2.3,2.2,2,1.8],dmg:[14,17,20,24,30],r:[200,220,240,260,290]}]];
-X5W.splice(0,X5W.length,...X5W.filter(a=>!['domino','xylophone','periodic'].includes(a[0])));const X5IDS=X5W.map(a=>a[0]);
+X5W.splice(0,X5W.length,...X5W.filter(a=>!['domino','xylophone','periodic','scales','trampoline','abacus','paperclip','dividers','pmirror'].includes(a[0])));const X5IDS=X5W.map(a=>a[0]);
 
 // ---- icons (simple school-style pictures; icStyle adds the game's outline) ----
 const X5IC={
@@ -27299,7 +27303,7 @@ const X5W=[
 ['domino','Домино',['Выстраивает дорожку домино в сторону зомби — костяшки падают одна за другой, и каждая следующая бьёт чуть сильнее.','Урон выше.','Дорожка длиннее.','Чаще.','Максимум.'],
  'Dominoes',['Sets up a line of dominoes towards the zombies — they fall one after another, and each next tile hits a little harder.','More damage.','Longer line.','More often.','Maximum.'],
  {cd:[2.4,2.3,2.2,2,1.8],dmg:[14,17,20,24,30],r:[200,220,240,260,290]}]];
-X5W.splice(0,X5W.length,...X5W.filter(a=>!['domino','xylophone','periodic'].includes(a[0])));const X5IDS=X5W.map(a=>a[0]);
+X5W.splice(0,X5W.length,...X5W.filter(a=>!['domino','xylophone','periodic','scales','trampoline','abacus','paperclip','dividers','pmirror'].includes(a[0])));const X5IDS=X5W.map(a=>a[0]);
 
 // ---- icons (simple school-style pictures; icStyle adds the game's outline) ----
 const X5IC={
