@@ -29162,6 +29162,91 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
 })();
 </script>
 
+
+<!-- v36: dark magic character skins + full-height responsive main menu -->
+<style id="v36-menu-skins">
+#menu.ov[hidden]{display:none!important}
+#menu.ov:not([hidden]){
+  position:fixed!important;inset:0!important;
+  box-sizing:border-box!important;
+  display:flex!important;align-items:stretch!important;justify-content:stretch!important;
+  padding:0!important;overflow:hidden!important;
+}
+#menu.ov>.menubox{
+  position:relative!important;inset:auto!important;
+  width:100%!important;height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;min-height:100dvh!important;
+  max-height:none!important;max-width:100%!important;
+  margin:0 auto!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;border-radius:0!important;
+  padding-top:calc(10px + env(safe-area-inset-top,0px))!important;
+  padding-bottom:env(safe-area-inset-bottom,0px)!important;
+}
+#menu.ov>.menubox>.mview{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding-bottom:18px!important;
+}
+#menu.ov>.menubox>.mview[hidden]{display:none!important}
+#menu #mvHome{gap:0!important}
+#menu #mvHome .hTop,#menu #mvHome .wkBanner,#menu #mvHome .hStage,
+#menu #mvHome .selsum,#menu #mvHome .bigplay{flex-shrink:0!important}
+#menu #mvHome .hStage{
+  height:clamp(280px,42dvh,390px)!important;
+  min-height:280px!important;max-height:390px!important;
+}
+#menu .mNav,#menu .mnav,#menu .bottomNav{
+  position:relative!important;inset:auto!important;bottom:auto!important;
+  flex:0 0 auto!important;z-index:40!important;
+  padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))!important;
+}
+@media(max-height:700px){
+ #menu.ov>.menubox{padding-top:calc(5px + env(safe-area-inset-top,0px))!important}
+ #menu #mvHome .hStage{height:280px!important;min-height:280px!important}
+}
+@media(min-width:700px){
+ #menu.ov>.menubox{max-width:980px!important;border-radius:24px!important;margin:auto!important;height:min(96dvh,1000px)!important;min-height:0!important}
+}
+</style>
+<script id="v36-dark-magic-skins">
+(function(){
+  // Replace the 17th generated recolour with a themed, unlockable-looking
+  // cosmetic variant for each selected hero. These use drawHero's supported
+  // accessories (wings, halo, cape, witch, horns, charm, etc.).
+  const themed={
+    fallen:['Архангел бездны',{
+      body:'#102c35',shirt:'#0c202b',hair:'#d8e8e5',wings:'#10252d',wingE:'#22d8d0',
+      halo:'#f2c65c',cape:'#071720',charm:'#35e5dc'
+    }],
+    duty:['Ведьма школы',{
+      body:'#123d43',collar:'#d4f4ed',scarf:'#0b2835',hair:'#101c2a',
+      witch:'#13bfc0',bow:'#e7b85b',charm:'#39e5d7',band:'#e9c66c'
+    }],
+    gakuran:['Тёмный лорд',{
+      body:'#102631',hair:'#07131c',cape:'#07131c',pins:'#e8bd57',
+      band:'#20d9d0',charm:'#e9c15a',chain:'#31d7d0'
+    }],
+    nurse:['Некромантка',{
+      body:'#d6e5df',hair:'#13252d',cap:'#173d43',cross:'#e8bd57',
+      charm:'#27d8cf',cape:'#102b32',band:'#e7c15b'
+    }]
+  };
+  Object.keys(themed).forEach(id=>{
+    if(typeof SKV==='undefined'||!SKV[id])return;
+    const base=SKINS.find(x=>x.id===id);
+    if(!base)return;
+    const pair=themed[id];
+    // Ensure the special cosmetic is in the existing final slot so the
+    // current 17-slot skin UI and ownership/progression code remain intact.
+    const arr=SKV[id];
+    const look=Object.assign({},arr[15]?.[1]||{},pair[1]);
+    arr[16]=[pair[0],look];
+  });
+})();
+</script>
+
 </body>
 </html>
 
