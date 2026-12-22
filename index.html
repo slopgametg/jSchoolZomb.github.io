@@ -29247,6 +29247,77 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
 })();
 </script>
 
+
+<!-- v37: final responsive menu + loading backdrop polish -->
+<style id="v37-menu-loading-polish">
+  /* Keep the menu panel inside the real visual viewport on phones and tablets. */
+  #menu.ov:not([hidden]){padding:env(safe-area-inset-top,0px) max(0px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(0px,env(safe-area-inset-left,0px))!important}
+  #menu.ov>.menubox{
+    width:min(100%,980px)!important;max-width:980px!important;
+    height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+    margin:0 auto!important;padding:clamp(8px,1.8vh,18px) clamp(10px,2.4vw,22px) max(8px,env(safe-area-inset-bottom,0px))!important;
+    border-width:clamp(4px,1vw,9px)!important;border-radius:clamp(0px,2.2vw,22px)!important;
+    display:flex!important;flex-direction:column!important;gap:8px!important;
+  }
+  #menu.ov>.menubox>.mview{width:100%;min-width:0;min-height:0;flex:1 1 0!important;padding:4px 2px 20px!important;}
+  #menu #mvHome{display:flex!important;flex-direction:column!important;gap:9px!important;}
+  #menu #mvHome>*{min-width:0;max-width:100%;}
+  #menu #mvHome .hTop{flex:0 0 auto;}
+  #menu #mvHome .hStage{height:clamp(205px,31dvh,330px)!important;min-height:205px!important;max-height:330px!important;margin:0!important;flex:0 0 auto!important;}
+  #menu #mvHome .selsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;margin:0!important;}
+  #menu #mvHome .selsum>*{min-width:0;max-width:100%;}
+  #menu #mvHome .bigplay{width:100%;min-height:54px!important;margin:0!important;flex:0 0 auto!important;}
+  #menu #mvHome .hMore{width:100%;}
+  #menu #mvHome .mgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;width:100%;}
+  #menu #mvHome .mgrid button{box-sizing:border-box;width:100%;min-width:0;min-height:54px!important;padding:8px 8px 8px 44px!important;}
+  #menu #mvHome .mgrid button b,#menu #mvHome .mgrid button span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  #menu .mNav{width:100%;min-width:0;}
+  #menu .mview .mhead{padding:9px 58px 10px 4px;min-height:48px;box-sizing:border-box;}
+  #menu .mview .mhead h2{margin:0;font-size:clamp(19px,4.8vw,25px);line-height:1.2;}
+  #menu .btabs,#menu .mTabs,#menu .setTabs{max-width:100%;overflow-x:auto;flex-wrap:nowrap;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  #menu .btabs>button,#menu .mTabs>button,#menu .setTabs>button{flex:0 0 auto;min-width:max-content;}
+
+  /* Loading screen: stable layered background, readable copy and progress on short screens. */
+  #splash{box-sizing:border-box;min-height:100svh;min-height:100dvh;padding: max(12px,env(safe-area-inset-top,0px)) 12px max(16px,env(safe-area-inset-bottom,0px));}
+  #splash::before{inset:22% -8% 7%;}
+  #splash::after{inset:42% 0 0;}
+  #splash .ttl{box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:0 10px;transform:translateY(-3vh);}
+  #splash h1{font-size:clamp(30px,8.5vw,62px);line-height:1.08;overflow-wrap:anywhere;}
+  #splash .sub{max-width: min(520px,90vw);margin-inline:auto;}
+  #splash .spLoadingDeck{width:min(360px,88vw);min-height:54px;margin:12px auto 0;}
+  #splash .spLoadingTip{box-sizing:border-box;width:100%;padding:10px 13px;font-size:clamp(11px,2.9vw,13px);}
+  #splash .bar{width:min(280px,76vw);margin:18px auto 0;}
+  #splash .bar i{height:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.14);}
+  #splash .bar i::after{border-radius:inherit;box-shadow:0 0 12px rgba(236,159,179,.5);}
+  #splash .bar span{font-size:12px;letter-spacing:.1em;}
+  @media(max-width:390px){
+    #menu.ov>.menubox{padding-left:9px!important;padding-right:9px!important;}
+    #menu #mvHome .hStage{height:clamp(190px,29dvh,260px)!important;min-height:190px!important;}
+    #menu #mvHome .mgrid{gap:6px!important;}
+    #menu #mvHome .mgrid button{min-height:48px!important;padding-left:40px!important;}
+    #menu #mvHome .mgrid button::before{left:7px;width:26px;height:26px;margin-top:-13px;}
+  }
+  @media(max-height:700px){
+    #menu.ov>.menubox{padding-top:calc(5px + env(safe-area-inset-top,0px))!important;gap:5px!important;}
+    #menu #mvHome{gap:6px!important;}
+    #menu #mvHome .hStage{height:clamp(175px,28dvh,235px)!important;min-height:175px!important;}
+    #menu #mvHome .selsum button{min-height:40px!important;padding:5px!important;}
+    #menu #mvHome .bigplay{min-height:48px!important;}
+    #splash .ttl{transform:translateY(-1vh);}
+    #splash .bar{margin-top:12px;}
+    #splash .spLoadingDeck{margin-top:8px;min-height:46px;}
+  }
+  @media(orientation:landscape) and (max-height:520px){
+    #menu.ov>.menubox{max-width:100%!important;border-radius:0!important;}
+    #menu #mvHome{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:12px;}
+    #menu #mvHome .hTop,#menu #mvHome .wkBan,#menu #mvHome .bpBanner,#menu #mvHome .hStage,#menu #mvHome .selsum,#menu #mvHome .bigplay{grid-column:1;}
+    #menu #mvHome .hStage{height:190px!important;min-height:190px!important;}
+    #menu #mvHome .hMore{grid-column:2;grid-row:1/span 6;align-self:start;}
+    #menu #mvHome .mgrid{grid-template-columns:1fr;}
+  }
+  @media(prefers-reduced-motion:reduce){#splash .spLoadingTip{transition:none!important}}
+</style>
+
 </body>
 </html>
 
