@@ -29318,6 +29318,33 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
   @media(prefers-reduced-motion:reduce){#splash .spLoadingTip{transition:none!important}}
 </style>
 
+<style id="fix-panels-close">
+/* плашка монет и круглая кнопка покупки без сжатия */
+.coinpill.hasPlus{display:inline-flex!important;align-items:center!important;align-self:flex-start;gap:6px!important;width:max-content!important;height:36px!important;min-height:36px!important;padding:4px 5px 4px 10px!important;box-sizing:border-box;white-space:nowrap}
+.coinpill .coinPlus{position:relative;flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;line-height:1!important}
+.coinpill .coinPlus::after{content:"";position:absolute;inset:-8px}
+/* скрытая главная не должна показываться вместе с открытым разделом */
+#menu #mvHome[hidden]{display:none!important}
+/* крестик «Мастерства» не наезжает на заголовок и текст */
+#mstOv .v23Box h3{box-sizing:border-box;min-height:44px;padding:8px 46px 0!important}
+</style>
+<style id="fix-home-noscroll">
+/* главная помещается в экран: арена забирает всю свободную высоту */
+#menu.ov #mvHome:not([hidden]){padding-bottom:4px!important;gap:6px!important}
+#menu.ov #mvHome:not([hidden])>.hStage{flex:1 1 0!important;height:auto!important;min-height:200px!important;max-height:none!important;margin:0!important}
+@media (max-height:700px){
+  #menu.ov #mvHome:not([hidden])>.wkBan{height:60px!important;min-height:60px!important;flex:0 0 60px!important;margin:0!important;overflow:hidden}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #menu.ov #mvHome:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto 1fr;grid-auto-rows:min-content;column-gap:10px!important;align-content:start}
+  #menu.ov #mvHome>.hTop{grid-area:1/1!important;margin:0!important}
+  #menu.ov #mvHome>.wkBan{grid-area:2/1!important;height:56px!important;min-height:56px!important}
+  #menu.ov #mvHome>.selsum{grid-area:3/1!important}
+  #menu.ov #mvHome>.bigplay{grid-area:4/1!important}
+  #menu.ov #mvHome>.hStage{grid-area:1/2/span 5/3!important;height:100%!important;min-height:200px!important}
+  #menu.ov .mNav{padding-top:2px!important;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))!important}
+}
+</style>
 </body>
 </html>
 
