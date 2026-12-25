@@ -3039,7 +3039,7 @@ const STAIRDEC=['rails','sign','ext','plant','notes','arrows','mat','mirror'];
 function stairTheme(){const rp=a=>a[(Math.random()*a.length)|0],th=Object.assign({},rp(STAIRTH));
   const d=new Set();if(Math.random()<.75)d.add('rails');STAIRDEC.slice(1).sort(()=>Math.random()-.5).slice(0,2+((Math.random()*2)|0)).forEach(k=>d.add(k));
   th.dec=d;th.seed=(Math.random()*1e9)|0;th.hazard=Math.random()<.3;return th;}
-const VERSION='2.7';
+const VERSION='2.8';
 
 
 /* ---------- MAPS ---------- */
@@ -16237,7 +16237,7 @@ const STAIRDEC=['rails','sign','ext','plant','notes','arrows','mat','mirror'];
 function stairTheme(){const rp=a=>a[(Math.random()*a.length)|0],th=Object.assign({},rp(STAIRTH));
   const d=new Set();if(Math.random()<.75)d.add('rails');STAIRDEC.slice(1).sort(()=>Math.random()-.5).slice(0,2+((Math.random()*2)|0)).forEach(k=>d.add(k));
   th.dec=d;th.seed=(Math.random()*1e9)|0;th.hazard=Math.random()<.3;return th;}
-const VERSION='2.7';
+const VERSION='2.8';
 
 
 /* ---------- MAPS ---------- */
@@ -29444,9 +29444,24 @@ body:has(#end:not([hidden])):has(#achToast.show) #end .boardbox{padding-top:40px
 #moreTabs button.dot::after{content:"";position:absolute;top:3px;right:5px;width:8px;height:8px;border-radius:50%;background:#ff4d63}
 #hMore .tabOff{display:none!important}
 #moreClose{display:block;margin:0 0 8px auto;width:40px;height:40px;border:0;border-radius:10px;background:rgba(0,0,0,.3);color:#fff;font-size:18px}
+#moreClose{position:absolute;top:10px;right:10px;margin:0!important;height:44px!important}
+#moreTabs{margin-right:48px!important}
+#moreTabs button{height:44px;padding:0 2px}
+#menu #hMore:not([hidden]){min-height:min(280px,calc(100% - 110px));align-content:start;justify-content:flex-start}
+#moreGrid .hsb{min-height:56px}
+#moreGrid .hsb span{font-size:12px!important}
+#moreGrid .hsb:only-child,#moreGrid .hsb.solo{grid-column:1/-1}
+@media (orientation:landscape) and (max-height:500px){#menu #hMore:not([hidden]){bottom:8px!important;max-height:calc(100% - 16px)!important;min-height:0}}
+#moreTabs button{font-size:13px!important}
+#moreGrid{grid-template-columns:1fr!important}
+#moreGrid .hsb{flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;padding:8px 14px!important;min-height:58px;height:auto!important;text-align:left}
+#moreGrid .hsb span{font-size:15px!important}
+#moreGrid .hsb span small{display:block;font-size:12px;font-weight:500;opacity:.85}
+@media (max-width:340px){#moreTabs button{font-size:11px!important}}
 </style>
 <script>
 (function(){
+  setInterval(function(){var e=document.querySelector('#hDly>span');if(!e)return;var t=e.textContent;if(t==='Вход')e.textContent='Награда';else if(t==='Login')e.textContent='Daily';},300);
   function close(){var m=document.getElementById('hMore');if(m)m.hidden=true;}
   var cur=0;
   function tabOf(el){
@@ -29473,6 +29488,8 @@ body:has(#end:not([hidden])):has(#achToast.show) #end .boardbox{padding-top:40px
       bar.appendChild(b);
     });
     items.forEach(function(el){el.classList.toggle('tabOff',tabOf(el)!==cur);});
+    var v=m.querySelectorAll('#moreGrid>button:not(.tabOff)');
+    m.querySelectorAll('#moreGrid>button').forEach(function(el){el.classList.toggle('solo',v.length===1&&v[0]===el);});
   }
   document.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('#sideMore');
@@ -29486,12 +29503,52 @@ body:has(#end:not([hidden])):has(#achToast.show) #end .boardbox{padding-top:40px
     home.querySelectorAll('.hSide>.hsb:not(#hDly):not(#questBtn):not([data-v="Set"]):not(#sideMore)').forEach(function(b){
       if(b.hidden||b.style.display==='none')return;
       var c=b.cloneNode(true);c.removeAttribute('id');c.removeAttribute('data-v');
+      var sp=c.querySelector(':scope>span'),name=sp?sp.textContent.trim():'';
+      if(/^(Pass|Пропуск)$/.test(name))return;
+      var D={'Календарь':'новогодние подарки каждый день','Calendar':'a New Year gift every day','Босс':'мировой босс для всех игроков','Boss':'world boss for all players','Справочник':'зомби, оружие, предметы','Codex':'zombies, weapons, items','Мастерство':'прокачка героев за забеги, награда — монеты','Mastery':'level up heroes, earn coins','Новости':'что изменилось в игре','News':'what changed in the game'};
+      if(sp&&D[name]){var sm=document.createElement('small');sm.textContent=D[name];sp.appendChild(sm);}
       c.onclick=function(){close();b.click();};g.appendChild(c);
     });
     m.hidden=false;cur=0;tabs(m);
   },true);
 })();
 </script>
+<style id="fix-mode-clan">
+.mcToggle{width:100%;min-height:44px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:800 14px var(--body);cursor:pointer}
+.mCombo:not(.open)>.mcH,.mCombo:not(.open)>.mcRow,.mCombo:not(.open)>.mcD,.mCombo:not(.open)>.mcHint{display:none!important}
+.mCombo.open>.mcToggle{margin-bottom:8px}
+.mcB.lock{opacity:.8!important}
+.mcHint{font-size:12px;color:#ffe08a;margin:8px 0 0}
+.tgOpen{display:block;margin:14px 0 0;padding:14px;border-radius:12px;background:#2a9fd8;color:#fff;font-weight:800;text-align:center;text-decoration:none}
+</style>
+<script>
+(function(){
+  var opened=false;
+  function run(){
+    var ru=document.documentElement.lang!=='en';
+    document.querySelectorAll('.mCombo:not([data-fix])').forEach(function(c){
+      if(!c.querySelector('.mcRow'))return;
+      c.dataset.fix='1';
+      var n=[].filter.call(c.querySelectorAll('.mcRow>.mcB.on'),function(b){return b!==b.parentNode.firstElementChild;}).length;
+      var t=document.createElement('button');t.type='button';t.className='mcToggle';
+      function label(){var o=c.classList.contains('open');t.textContent=(ru?'Добавить условия (необязательно)':'Add conditions (optional)')+(n?' · '+n:'')+(o?' ▴':' ▾');t.setAttribute('aria-expanded',o);}
+      c.classList.toggle('open',opened||n>0);label();
+      t.onclick=function(e){e.stopPropagation();opened=c.classList.toggle('open');label();};
+      c.prepend(t);
+      if(c.querySelector('.mcB.lock')){var h=document.createElement('p');h.className='mcHint';h.textContent=ru?'🔒 — сначала открой этот режим в списке ниже.':'🔒 — unlock this mode in the list below first.';c.appendChild(h);}
+    });
+    var note=document.querySelector('#clubBody>.info-note:only-child');
+    if(note&&/Telegram/.test(note.textContent)&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)){
+      var a=document.createElement('a');a.className='tgOpen';a.href='https://t.me/schoolWPzombie_bot/jSZ';a.target='_blank';a.rel='noopener';
+      a.textContent=ru?'Открыть в Telegram':'Open in Telegram';note.after(a);
+    }
+  }
+  new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style id="fix-close">
+#menu .mview:not(#mvHome)>.uiPanelClose{float:none!important;display:grid!important;width:40px!important;height:40px!important;min-height:40px!important;margin:4px 6px -44px auto!important;top:calc(env(safe-area-inset-top,0px) + 4px)!important;font-size:26px!important;padding:0!important;border-radius:12px!important;box-shadow:none!important}
+</style>
 </body>
 </html>
 
